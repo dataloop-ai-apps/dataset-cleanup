@@ -170,7 +170,7 @@ onUnmounted(() => {
 }
 
 .loader-container {
-    --size: clamp(120px, min(120px + (100cqw - 1440px) * 0.75, 100vh - 210px), 480px);
+    --size: clamp(120px, min(120px + (100cqw - 800px) * 0.75, 100vh - 210px), 480px);
     width: var(--size);
     max-width: 100%;
     aspect-ratio: 1;
@@ -262,6 +262,6 @@ onUnmounted(() => {
 }
 
 .progress-bar-wrapper {
-    width: min(100cqw - 32px, clamp(240px, 240px + (100cqw - 1440px) * 0.5833, 520px));
+    width: min(100cqw - 32px, clamp(240px, 240px + (100cqw - 800px) * 0.5833, 520px));
 }
 </style>

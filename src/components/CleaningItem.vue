@@ -1069,7 +1069,6 @@ const toggleSortDirection = () => {
 
 .loading {
     width: 100%;
-    height: calc(100vh - 110px);
     display: flex;
     align-items: center;
     justify-content: center;
