@@ -44,7 +44,6 @@ class Exporter(ExportBase):
 
     def __init__(self, dataset_id, sdk, save_dir='./'):
         super().__init__(dataset_id, save_dir, sdk=sdk)
-        self.set_sdk(sdk)
         if not hasattr(self, 'feature_sets_with_len'):
             self.execution_running = {
                 'clip': {
@@ -300,8 +299,7 @@ class Exporter(ExportBase):
             self.execution_running[exec_type]['status'] = 'ready'
 
             self.progress = 0
-            self.set_sdk(sdk)
-            self.run_whole_process()
+            self.check_and_run(use_cache='no', sdk=sdk)
 
         except Exception as e:
             logger.error("Error while waiting for command: %s", e)
