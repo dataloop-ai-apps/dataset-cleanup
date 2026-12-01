@@ -58,9 +58,7 @@ export default defineComponent({
     flex-direction: column;
     white-space: nowrap;
 }
-</style>
 
-<style>
 @container (max-width: 1079px) {
     .reload-progress {
         padding-right: 8px;

@@ -154,9 +154,11 @@ onUnmounted(() => {
 
 <style scoped>
 /*
- * Sizes follow the tab (container) width, not the window. Per the Figma spec they scale
- * linearly with the tab width between 1440px (minimum) and 1920px (maximum):
- *   animation   120px -> 480px square, 24px above and between
+ * Sizes follow the tab (container) width, not the window. They scale linearly with the tab
+ * width between 800px (minimum) and 1280px (maximum), i.e. the 1440px-1920px Figma frame
+ * widths minus 640px of surrounding platform UI:
+ *   animation   120px -> 480px square (also capped to fit the viewport height), 24px above
+ *               and between
  *   progress    240px -> 520px wide, 16px margin on each side
  */
 .cleanup-loader {

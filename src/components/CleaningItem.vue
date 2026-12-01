@@ -47,10 +47,8 @@
 
                         <template v-if="selectedType == 'Similarity'">
                             <SimilarityControls
-                                :similarity="similarity"
-                                :min-cluster-size="minClusterSize"
-                                @update:similarity="similarity = $event"
-                                @update:min-cluster-size="minClusterSize = $event"
+                                v-model:similarity="similarity"
+                                v-model:min-cluster-size="minClusterSize"
                                 :cluster-sizes="clusterSizes"
                             />
                             <div
@@ -65,12 +63,10 @@
                                 <DlTooltip v-if="!settingsOpen">Settings</DlTooltip>
                                 <DlMenu v-model="settingsOpen" :offset="[0, 4]">
                                     <SimilarityControls
-                                        :similarity="similarity"
-                                        :min-cluster-size="minClusterSize"
+                                        v-model:similarity="similarity"
+                                        v-model:min-cluster-size="minClusterSize"
                                         :cluster-sizes="clusterSizes"
                                         stacked
-                                        @update:similarity="similarity = $event"
-                                        @update:min-cluster-size="minClusterSize = $event"
                                     />
                                 </DlMenu>
                             </div>
@@ -1076,7 +1072,7 @@ const toggleSortDirection = () => {
 .left-pannel {
     min-width: 110px;
     overflow-y: auto;
-    height: calc(100vh - 85px);
+    height: calc(100vh - var(--header-height));
 }
 .right-pannel {
     border-left: 1px solid var(--dell-gray-300);
@@ -1093,7 +1089,7 @@ const toggleSortDirection = () => {
     justify-content: flex-start;
     padding-left: 30px;
     padding-top: 12px;
-    height: calc(100vh - 85px - 35px); /* 35px for thumbs slider */
+    height: calc(100vh - var(--header-height) - 35px); /* 35px for thumbs slider */
 }
 
 .right-pannel .thumb-size {
@@ -1121,7 +1117,7 @@ const toggleSortDirection = () => {
     overflow-y: auto;
     align-content: flex-start;
     justify-content: flex-start;
-    height: calc(100vh - 85px - 40px); /* 40px for pagination */
+    height: calc(100vh - var(--header-height) - 40px); /* 40px for pagination */
     overflow-y: auto;
 }
 

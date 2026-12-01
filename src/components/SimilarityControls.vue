@@ -31,7 +31,7 @@
 
 <script setup lang="ts">
 import { DlSlider, DlSelect, DlIcon, DlTooltip } from '@dataloop-ai/components'
-import { computed, defineEmits, defineProps, withDefaults } from 'vue-demi'
+import { computed } from 'vue'
 
 const props = withDefaults(
     defineProps<{
@@ -48,6 +48,7 @@ const similarityModel = computed({
     get: () => props.similarity,
     set: (value: number) => emit('update:similarity', value)
 })
+// DlSelect options and v-model are handled as strings here; convert back to number on emit
 const clusterSizeOptions = computed(() => props.clusterSizes.map(String))
 const clusterSizeModel = computed({
     get: () => String(props.minClusterSize),
@@ -169,9 +170,7 @@ const clusterSizeModel = computed({
     line-height: 18px;
     color: var(--dell-gray-600);
 }
-</style>
 
-<style>
 @container (max-width: 1079px) {
     .similarity-controls:not(.stacked) .similarity-slider {
         width: 180px;
