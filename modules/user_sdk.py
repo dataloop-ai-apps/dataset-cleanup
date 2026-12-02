@@ -34,9 +34,9 @@ _EXPIRY_SKEW = 30  # refuse tokens this close to (or past) expiry, in seconds
 _sessions: Dict[str, Tuple[object, float, str]] = {}  # token_hash -> (sdk, exp, cookie_dir)
 _lock = threading.Lock()
 
-# Successful access checks, keyed by (token_hash, dataset_id) -> expiry timestamp.
+# Successful access checks, keyed by (token_hash, dataset_id) -> (expiry timestamp, dataset entity).
 # The panel polls the status endpoints every second; this avoids a platform round trip each time.
-_access_cache: Dict[Tuple[str, str], float] = {}
+_access_cache: Dict[Tuple[str, str], Tuple[float, object]] = {}
 _access_lock = threading.Lock()
 _ACCESS_TTL = 60  # seconds; short enough to respect revocations promptly
 _ACCESS_CACHE_MAX = 2048
@@ -138,30 +138,33 @@ def get_user_sdk(request: Request):
 
 
 def verify_dataset_access(sdk, dataset_id: str):
-    """Raise 403 unless the calling user can read the dataset.
+    """Raise 403 unless the calling user can read the dataset, and return the dataset entity.
 
     Exported data is cached per dataset and shared between users, so permission has to be
     established before a caller reaches that cache. The check is a read performed as the
-    user: if the platform refuses, so do we.
+    user: if the platform refuses, so do we. The entity fetched by the check is returned
+    (and cached with the access grant) so callers never need a second `datasets.get`.
     """
     token_hash = getattr(sdk, '_cache_key', None)
     cache_key = (token_hash, dataset_id)
     if token_hash:
         with _access_lock:
-            if _access_cache.get(cache_key, 0) > time.time():
-                return
+            cached = _access_cache.get(cache_key)
+            if cached and cached[0] > time.time():
+                return cached[1]
     try:
-        sdk.datasets.get(dataset_id=dataset_id)
+        dataset = sdk.datasets.get(dataset_id=dataset_id)
     except Exception as e:
         logger.info(f"Denying access to dataset {dataset_id}: {e}")
         raise HTTPException(status_code=403, detail=f"No access to dataset {dataset_id}")
     if token_hash:
         with _access_lock:
             if len(_access_cache) >= _ACCESS_CACHE_MAX:
-                del _access_cache[min(_access_cache, key=_access_cache.__getitem__)]
-            _access_cache[cache_key] = time.time() + _ACCESS_TTL
+                del _access_cache[min(_access_cache, key=lambda k: _access_cache[k][0])]
+            _access_cache[cache_key] = (time.time() + _ACCESS_TTL, dataset)
+    return dataset
 
 
 async def async_verify_dataset_access(sdk, dataset_id: str):
     """`verify_dataset_access` off the event loop (the SDK calls are blocking HTTP)."""
-    await asyncio.get_running_loop().run_in_executor(None, verify_dataset_access, sdk, dataset_id)
+    return await asyncio.to_thread(verify_dataset_access, sdk, dataset_id)

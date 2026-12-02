@@ -103,13 +103,12 @@ app.add_middleware(
 
 
 def get_exporter(dataset_id: str, sdk) -> Exporter:
-    """The per-dataset exporter, bound to the calling user's SDK."""
+    """The per-dataset exporter, bound to the calling user's SDK.
+
+    ExportBase is a per-dataset singleton, so only the first call for a dataset runs the
+    initialization (including the dataset fetch); later calls return the same instance.
+    """
     return Exporter(dataset_id=dataset_id, sdk=sdk, save_dir=f'/tmp/app/{dataset_id}')
-
-
-async def get_dataset(sdk, dataset_id: str):
-    """The dataset fetched as the calling user, so listings run with their permissions."""
-    return await asyncio.to_thread(sdk.datasets.get, dataset_id=dataset_id)
 
 
 @router.get("/get_items")
@@ -150,7 +149,7 @@ async def get_items(
             - 'Darkness/Brightness': Retrieves items based on the darkness/brightness quality score.
     """
 
-    await async_verify_dataset_access(sdk, datasetId)
+    dataset = await async_verify_dataset_access(sdk, datasetId)
     exporter = get_exporter(datasetId, sdk)
     if type == 'Similarity' or type == 'Anomalies':
         feature_set_id = exporter.feature_sets_mapping.get(featureSetName)
@@ -171,7 +170,6 @@ async def get_items(
                 dql_filter = json.loads(filter)
                 if dql_filter:
                     dl_filters = dl.Filters(custom_filter=dql_filter)
-                    dataset = await get_dataset(sdk, datasetId)
                     fetched = await asyncio.to_thread(
                         lambda: list(dataset.items.list(filters=dl_filters).all())
                     )
@@ -272,7 +270,6 @@ async def get_items(
             )
 
     else:
-        dataset = await get_dataset(sdk, datasetId)
         items_count, ids = exporter.quality_score(
             type, min_v, max_v, pagination, limit, True, dataset=dataset
         )
@@ -343,12 +340,11 @@ async def export_run(
         HTMLResponse: A response indicating that the export process has started.
     """
 
-    await async_verify_dataset_access(sdk, datasetId)
+    dataset = await async_verify_dataset_access(sdk, datasetId)
     exporter = get_exporter(datasetId, sdk)
 
     # Quick check: if no feature sets exist, skip export entirely
-    dataset = await get_dataset(sdk, datasetId)
-    feature_sets_count = dataset.feature_sets.list().items_count
+    feature_sets_count = await asyncio.to_thread(lambda: dataset.feature_sets.list().items_count)
     if feature_sets_count == 0:
         logger.info("No feature sets found for dataset %s, skipping export", datasetId)
         exporter.progress = 100
@@ -376,7 +372,7 @@ async def available_feature_sets(datasetId: str, sdk=Depends(get_user_sdk)):
 
     await async_verify_dataset_access(sdk, datasetId)
     exporter = get_exporter(datasetId, sdk)
-    print(exporter.feature_sets_with_len)
+    logger.info("Feature sets for dataset %s: %s", datasetId, exporter.feature_sets_with_len)
     return HTMLResponse(json.dumps(exporter.feature_sets_with_len), status_code=200)
 
 
@@ -393,7 +389,7 @@ async def start_execution(datasetId: str, exec_type: str, sdk=Depends(get_user_s
 
     await async_verify_dataset_access(sdk, datasetId)
     exporter = get_exporter(datasetId, sdk)
-    exporter.start_execution(exec_type, sdk)
+    await asyncio.to_thread(exporter.start_execution, exec_type, sdk)
     status = {
         'progress': exporter.execution_running.get(exec_type)['progress'],
         'status': exporter.execution_running.get(exec_type)['status'],
@@ -435,9 +431,8 @@ async def get_quality_score_exist(datasetId: str, sdk=Depends(get_user_sdk)):
     Returns:
         HTMLResponse: A response object containing the quality score in JSON format and a status code of 200.
     """
-    await async_verify_dataset_access(sdk, datasetId)
+    dataset = await async_verify_dataset_access(sdk, datasetId)
     exporter = get_exporter(datasetId, sdk)
-    dataset = await get_dataset(sdk, datasetId)
     items_count = exporter.quality_score('Darkness/Brightness', 0, 1, dataset=dataset)
     status = items_count
     return HTMLResponse(json.dumps(status), status_code=200)
