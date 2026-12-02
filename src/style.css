@@ -3,10 +3,41 @@
   --header-height: 85px;
 }
 
+*,
+::before,
+::after {
+  box-sizing: border-box;
+}
+
 body {
   height: 100vh;
   width: 100vw;
   font-family: 'Roboto', sans-serif;
+  line-height: 1.5;
+  color: #5a5a5a;
+  background-color: #fff;
+}
+
+img,
+svg {
+  vertical-align: middle;
+}
+
+[role='button'] {
+  cursor: pointer;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+label {
+  display: inline-block;
 }
 
 

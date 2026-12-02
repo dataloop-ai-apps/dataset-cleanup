@@ -1020,11 +1020,6 @@ const toggleSortDirection = () => {
 .slider :deep(#slider-input) {
     width: 50px;
 }
-/* undo bootstrap style */
-.slider :deep(.header .row.text) {
-    margin-left: 0;
-}
-
 
 .actions {
     display: flex;
