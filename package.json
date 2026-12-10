@@ -1,7 +1,7 @@
 {
     "name": "dataset-cleanup",
     "private": true,
-    "version": "0.0.59",
+    "version": "0.0.60",
     "scripts": {
         "dev": "vite",
         "build": "vite build",
