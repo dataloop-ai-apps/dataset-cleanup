@@ -167,14 +167,14 @@ onUnmounted(() => {
     flex-direction: column;
     align-items: center;
     width: 100%;
-    margin-top: 24px;
     gap: 24px;
+    padding-inline: 16px;
 }
 
 .loader-container {
-    --size: clamp(120px, min(120px + (100cqw - 800px) * 0.75, 100vh - 210px), 480px);
-    width: var(--size);
+    width: 480px;
     max-width: 100%;
+    min-width: 120px;
     aspect-ratio: 1;
 }
 
@@ -264,6 +264,8 @@ onUnmounted(() => {
 }
 
 .progress-bar-wrapper {
-    width: min(100cqw - 32px, clamp(240px, 240px + (100cqw - 800px) * 0.5833, 520px));
+    width: 520px;
+    max-width: 100%;
+    min-width: 240px;
 }
 </style>
