@@ -1,6 +1,6 @@
 <!-- Cleaning.vue -->
 <template>
-    <div v-if="mounted">
+    <div v-if="mounted" class="view-wrapper">
         <div class="toolbar">
             <div class="flex-container">
                 <div class="main-controls">
@@ -100,7 +100,7 @@
                 <DlButton :disabled="isDisabled" @click="getImages">Apply</DlButton>
             </div>
         </div>
-        <div v-if="loading || props.progress < 1" class="loading">
+        <div v-if="true || props.progress < 1" class="loading">
             <CleanupLoadingAnimation :progress="props.progress" />
         </div>
         <div v-if="!showMainContent && props.progress >= 1">
@@ -109,7 +109,7 @@
 
         <div
             v-if="
-                !loading && showMainContent && selectedType == 'Similarity' && props.progress == 1
+                !true && showMainContent && selectedType == 'Similarity' && props.progress == 1
             "
         >
             <EmptyState
@@ -1064,6 +1064,7 @@ const toggleSortDirection = () => {
     display: flex;
     align-items: center;
     justify-content: center;
+    flex: 1;
 }
 .left-pannel {
     min-width: 110px;

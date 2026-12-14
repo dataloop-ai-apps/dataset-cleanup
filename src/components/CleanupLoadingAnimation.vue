@@ -168,7 +168,10 @@ onUnmounted(() => {
     align-items: center;
     width: 100%;
     gap: 24px;
+    justify-content: end;
     padding-inline: 16px;
+    max-height: 90%;
+    flex: 1;
 }
 
 .loader-container {
