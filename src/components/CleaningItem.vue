@@ -100,7 +100,7 @@
                 <DlButton :disabled="isDisabled" @click="getImages">Apply</DlButton>
             </div>
         </div>
-        <div v-if="true || props.progress < 1" class="loading">
+        <div v-if="loading || props.progress < 1" class="loading">
             <CleanupLoadingAnimation :progress="props.progress" />
         </div>
         <div v-if="!showMainContent && props.progress >= 1">
@@ -109,7 +109,7 @@
 
         <div
             v-if="
-                !true && showMainContent && selectedType == 'Similarity' && props.progress == 1
+                !loading && showMainContent && selectedType == 'Similarity' && props.progress == 1
             "
         >
             <EmptyState
