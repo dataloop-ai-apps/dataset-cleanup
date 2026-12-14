@@ -167,7 +167,7 @@ onUnmounted(() => {
     flex-direction: column;
     align-items: center;
     width: 100%;
-    gap: 24px;
+    gap: 16px;
     justify-content: end;
     padding-inline: 16px;
     max-height: 90%;
@@ -175,7 +175,7 @@ onUnmounted(() => {
 }
 
 .loader-container {
-    width: 480px;
+    width: min(480px, 100%, calc(100cqh - 120px));
     max-width: 100%;
     min-width: 120px;
     aspect-ratio: 1;

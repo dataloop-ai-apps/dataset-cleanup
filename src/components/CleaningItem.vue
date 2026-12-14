@@ -1,7 +1,7 @@
 <!-- Cleaning.vue -->
 <template>
     <div v-if="mounted" class="view-wrapper">
-        <div class="toolbar">
+        <div v-if="!loading && showMainContent" class="toolbar">
             <div class="flex-container">
                 <div class="main-controls">
                     <ReloadProgress
