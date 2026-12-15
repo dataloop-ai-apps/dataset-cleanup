@@ -18,6 +18,23 @@ body {
   background-color: #fff;
 }
 
+#app {
+  height: 100%;
+  & > div {
+    height: 100%;
+    & > div {
+      height: 100%;
+      & > div {
+        height: 100%;
+      }
+    }
+  }
+  .view-wrapper {
+    display: flex;
+    flex-direction: column;
+  }
+}
+
 img,
 svg {
   vertical-align: middle;

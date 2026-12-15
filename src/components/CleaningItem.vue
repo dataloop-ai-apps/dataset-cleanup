@@ -1,7 +1,7 @@
 <!-- Cleaning.vue -->
 <template>
-    <div v-if="mounted">
-        <div class="toolbar">
+    <div v-if="mounted" class="view-wrapper">
+        <div v-if="!loading && showMainContent" class="toolbar">
             <div class="flex-container">
                 <div class="main-controls">
                     <ReloadProgress
@@ -920,8 +920,6 @@ const toggleSortDirection = () => {
 <style scoped>
 .toolbar {
     container-type: inline-size;
-    overflow-x: auto;
-    overflow-y: hidden;
     scrollbar-width: thin;
     border-bottom: 1px solid var(--dell-gray-300);
 }
@@ -1060,9 +1058,11 @@ const toggleSortDirection = () => {
 
 .loading {
     width: 100%;
+    height: 100%;
     display: flex;
     align-items: center;
     justify-content: center;
+    flex: 1;
 }
 .left-pannel {
     min-width: 110px;
@@ -1147,6 +1147,7 @@ const toggleSortDirection = () => {
     display: flex;
     justify-content: flex-start;
     min-height: 28px;
+    min-width: fit-content;
     border-bottom: 1px solid var(--dell-gray-300);
     align-items: center;
 }
@@ -1158,6 +1159,9 @@ const toggleSortDirection = () => {
 }
 .select-all .sorting-chip :deep(.dl-chip-left-icon-container) {
     position: inherit;
+}
+.select-all * {
+    white-space: nowrap;
 }
 
 .checkbox-all {
