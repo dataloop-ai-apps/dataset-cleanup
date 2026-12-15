@@ -1,7 +1,9 @@
 <template>
     <div v-if="progress >= 1" class="reload-progress">
         <div class="reload-button" @click="onReloadClick">
-            <DlIcon icon="icon-dl-reload" color="dell-blue-500" size="16px" />
+            <DlIcon icon="icon-dl-reload" color="dell-blue-500" size="16px">
+                <DlTooltip>Rerun</DlTooltip>
+            </DlIcon>
         </div>
         <div v-if="lastUpdated" class="last-updated">
             <DlTypography color="dell-gray-600" size="12px"> Last Updated </DlTypography>
@@ -14,13 +16,14 @@
 
 <script lang="ts">
 import { defineComponent, PropType, ref } from 'vue-demi'
-import { DlIcon, DlTypography } from '@dataloop-ai/components'
+import { DlIcon, DlTypography, DlTooltip } from '@dataloop-ai/components'
 
 export default defineComponent({
     name: 'ReloadProgress',
     components: {
         DlIcon,
-        DlTypography
+        DlTypography,
+        DlTooltip
     },
     props: {
         lastUpdated: { type: String, required: true },

@@ -920,8 +920,6 @@ const toggleSortDirection = () => {
 <style scoped>
 .toolbar {
     container-type: inline-size;
-    overflow-x: auto;
-    overflow-y: hidden;
     scrollbar-width: thin;
     border-bottom: 1px solid var(--dell-gray-300);
 }
@@ -1149,6 +1147,7 @@ const toggleSortDirection = () => {
     display: flex;
     justify-content: flex-start;
     min-height: 28px;
+    min-width: fit-content;
     border-bottom: 1px solid var(--dell-gray-300);
     align-items: center;
 }
@@ -1160,6 +1159,9 @@ const toggleSortDirection = () => {
 }
 .select-all .sorting-chip :deep(.dl-chip-left-icon-container) {
     position: inherit;
+}
+.select-all * {
+    white-space: nowrap;
 }
 
 .checkbox-all {
