@@ -52,7 +52,7 @@
         <div v-if="showProgressBar" class="progress-bar-wrapper">
             <DlProgressBar
                 label="Progress"
-                :width="progressBarWidth"
+                width="100%"
                 :show-value="true"
                 :show-percentage="true"
                 :value="progress"
@@ -76,7 +76,7 @@ const props = withDefaults(
     }
 )
 
-const viewBox = '0 0 600 400'
+const viewBox = '150 10 300 300'
 
 const clipPathId = `file-clip-${Math.random().toString(36).slice(2)}`
 const fileIconId = `file-icon-${Math.random().toString(36).slice(2)}`
@@ -117,12 +117,6 @@ const layer2Dots = computed(() => {
     return dots
 })
 
-const progressBarWidth = computed(() => {
-    if (typeof window === 'undefined') return '240px'
-    const w = window.innerWidth - 32
-    return `${Math.min(520, Math.max(240, w))}px`
-})
-
 let currentX = 0
 let currentY = 0
 let targetX = 0
@@ -159,26 +153,36 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
+/*
+ * Sizes follow the tab (container) width, not the window. They scale linearly with the tab
+ * width between 800px (minimum) and 1280px (maximum), i.e. the 1440px-1920px Figma frame
+ * widths minus 640px of surrounding platform UI:
+ *   animation   120px -> 480px square (also capped to fit the viewport height), 24px above
+ *               and between
+ *   progress    240px -> 520px wide, 16px margin on each side
+ */
 .cleanup-loader {
+    container-type: inline-size;
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
-    margin-top: 24px;
-    gap: 24px;
+    width: 100%;
+    gap: 16px;
+    justify-content: end;
+    padding-inline: 16px;
+    max-height: 90%;
+    flex: 1;
 }
 
 .loader-container {
-    width: 100%;
-    max-width: 480px;
+    width: min(480px, 100%, calc(100cqh - 120px));
+    max-width: 100%;
     min-width: 120px;
-    max-height: 480px;
-    min-height: 120px;
-    aspect-ratio: 600 / 400;
-    padding: 20px;
+    aspect-ratio: 1;
 }
 
 .loader-svg {
+    display: block;
     width: 100%;
     height: 100%;
     object-fit: contain;
@@ -263,9 +267,8 @@ onUnmounted(() => {
 }
 
 .progress-bar-wrapper {
-    width: 100%;
-    max-width: 520px;
+    width: 520px;
+    max-width: 100%;
     min-width: 240px;
-    padding: 0 16px;
 }
 </style>
