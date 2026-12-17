@@ -11,13 +11,14 @@ import dtlpy as dl
 import numpy as np
 from fastapi import APIRouter, BackgroundTasks, Depends, FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from faiss import IndexFlatIP, IndexHNSWFlat, METRIC_INNER_PRODUCT
 from sklearn.preprocessing import normalize
 
 from modules.exporter import Exporter
-from modules.user_sdk import async_verify_dataset_access, get_user_sdk
+from modules import user_sdk
+from modules.user_sdk import UserSdkError, async_verify_dataset_access
 from dtlpy_exporter import ExportStatus
 
 logger = logging.getLogger('[CLEANUP]')
@@ -73,6 +74,18 @@ class Runner(dl.BaseServiceRunner):
 
 app = FastAPI()
 router = APIRouter()
+
+
+def get_user_sdk(request: Request):
+    """FastAPI dependency: an SDK instance acting as the calling user (see `modules/user_sdk.py`)."""
+    return user_sdk.get_user_sdk(request)
+
+
+@app.exception_handler(UserSdkError)
+async def user_sdk_error_handler(_: Request, exc: UserSdkError) -> JSONResponse:
+    """Return `user_sdk` 401/403 errors as `{"detail": ...}`, like `HTTPException` does."""
+    return JSONResponse(status_code=exc.status_code, content={"detail": exc.detail})
+
 
 # The panel is a trusted DPK, so piper proxies it at /api/v1/apps/<name>/panels/<panelName>/...
 # and forwards the request with only "/api/v1/apps/<name>/panels" stripped. Strip the panel
