@@ -29,7 +29,7 @@
         "toolbars": [
             {
                 "name": "cleanup",
-                "displayName": "CleanupSU",
+                "displayName": "Cleanup",
                 "icon": "",
                 "invoke": {
                     "type": "panel",
