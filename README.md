@@ -14,7 +14,7 @@ To make this possible `dataloop.json` declares `"trusted": true`. A trusted app 
 
 How it is wired:
 
--   `modules/user_sdk.py` turns the bearer token into an isolated per-user `dtlpy` SDK instance (cached per token until the token expires). It is a copy of dataset-insights' `backend/app/core/user_sdk.py`: refresh it with `tools/fetch_user_sdk.sh` (`--check` reports drift) and do not edit it. `app.py` exposes it as the FastAPI dependency `get_user_sdk` and returns its errors as 401/403. Every identity-carrying call goes through that SDK; the global `dtlpy` module is only used for filters, enums and exceptions.
+-   `modules/user_sdk.py` turns the bearer token into an isolated per-user `dtlpy` SDK instance (cached per token until the token expires). It is a copy of dataset-insights' `backend/app/core/user_sdk.py`. `app.py` exposes it as the FastAPI dependency `get_user_sdk` and returns its errors as 401/403. Every identity-carrying call goes through that SDK; the global `dtlpy` module is only used for filters, enums and exceptions.
 -   Every route verifies, as the calling user, that the dataset is readable (`verify_dataset_access`, cached for 60 seconds). Exported data is cached per dataset and shared between users, so access is checked before it is served. Users without access get `403`; a missing or expired token gets `401`.
 -   `app.py` strips the `/cleanup` panel-name prefix that the platform proxy adds, so routes stay mounted at `/api/...`.
 -   The panel is built with relative asset paths (`base: './'` in `vite.config.ts`) and calls the backend with relative URLs (`./api/...`), so it works under the proxy path.

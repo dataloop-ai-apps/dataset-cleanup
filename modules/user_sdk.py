@@ -1,9 +1,7 @@
 """
 Per-user Dataloop SDK instances.
 
-Single source: dataloop-ai-apps/dataset-insights backend/app/core/user_sdk.py. Copies in
-dataset-cleanup (modules/user_sdk.py) and dataset-clustering-private
-(tensorboard/backend/user_sdk.py) are refreshed with tools/fetch_user_sdk.sh: do not edit them.
+Single source: dataloop-ai-apps/dataset-insights backend/app/core/user_sdk.py.
 
 An app service runs under a bot, and the global `dtlpy` singleton (`import dtlpy as dl`)
 is authenticated as that bot for the whole process. Acting on behalf of the calling user
