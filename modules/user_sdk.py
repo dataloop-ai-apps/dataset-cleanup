@@ -48,10 +48,10 @@ _EXPIRY_SKEW = 30
 _sessions: Dict[str, Tuple[object, float, str]] = {}  # token_hash -> (sdk, exp, cookie_dir)
 _lock = threading.Lock()
 
-# Cache successful access checks by (token_hash, resource, resource_id) -> (expiry timestamp, entity).
+# Cache successful access checks by (token_hash, resource, resource_id) → expiry timestamp.
 # Avoids repeated SDK round-trips on parallel per-graph requests (e.g. 15 checks per page load)
 # and on panels that poll a status endpoint every second.
-_access_cache: Dict[Tuple[str, str, str], Tuple[float, object]] = {}
+_access_cache: Dict[Tuple[str, str, str], float] = {}
 _access_lock = threading.Lock()
 _ACCESS_TTL = 60          # seconds; short enough to respect revocations promptly
 _ACCESS_CACHE_MAX = 2048  # entries; evict oldest on overflow to bound memory
@@ -204,11 +204,11 @@ def get_user_sdk(request):
 # -- Access checks -------------------------------------------------------------
 # Data an app caches per resource is often shared between users, so the caller's permission
 # has to be established before they reach that cache. Each check is a read performed as the
-# user: if the platform refuses, so do we. The fetched entity is returned (and cached with the
-# grant) so callers never need a second `get`.
+# user: if the platform refuses, so do we. Only the grant is cached, never the fetched entity:
+# an entity references the user's SDK client, which would outlive its evicted session.
 
 def _check_access(fetch, resource: str, resource_id: str, sdk=None):
-    """Run `fetch` as the user and return its entity, cached per (user, resource) for `_ACCESS_TTL`.
+    """Run `fetch` as the user; the grant is cached per (user, resource) for `_ACCESS_TTL`.
 
     Raises:
         AccessDenied: If the platform refuses the read.
@@ -217,36 +217,34 @@ def _check_access(fetch, resource: str, resource_id: str, sdk=None):
     cache_key = (token_hash, resource, resource_id)
     if token_hash:
         with _access_lock:
-            cached = _access_cache.get(cache_key)
-            if cached and cached[0] > time.time():
-                return cached[1]  # still valid — skip the SDK round-trip
+            if _access_cache.get(cache_key, 0) > time.time():
+                return  # still valid — skip the SDK round-trip
     try:
-        entity = fetch()
+        fetch()
     except Exception as e:
         logger.info(f"Denying access to {resource} {resource_id}: {e}")
         raise AccessDenied(f"No access to {resource} {resource_id}")
     if token_hash:
         with _access_lock:
             if len(_access_cache) >= _ACCESS_CACHE_MAX:
-                oldest = min(_access_cache, key=lambda k: _access_cache[k][0])
+                oldest = min(_access_cache, key=_access_cache.__getitem__)
                 del _access_cache[oldest]
-            _access_cache[cache_key] = (time.time() + _ACCESS_TTL, entity)
-    return entity
+            _access_cache[cache_key] = time.time() + _ACCESS_TTL
 
 
 def verify_dataset_access(sdk, dataset_id: str):
-    """Return the dataset entity, or raise `AccessDenied` if the user cannot read it."""
-    return _check_access(lambda: sdk.datasets.get(dataset_id=dataset_id), "dataset", dataset_id, sdk)
+    """Raise `AccessDenied` if the user cannot read the dataset."""
+    _check_access(lambda: sdk.datasets.get(dataset_id=dataset_id), "dataset", dataset_id, sdk)
 
 
 def verify_task_access(sdk, task_id: str):
-    """Return the task entity, or raise `AccessDenied` if the user cannot read it."""
-    return _check_access(lambda: sdk.tasks.get(task_id=task_id), "task", task_id, sdk)
+    """Raise `AccessDenied` if the user cannot read the task."""
+    _check_access(lambda: sdk.tasks.get(task_id=task_id), "task", task_id, sdk)
 
 
 def verify_service_access(sdk, service_id: str):
-    """Return the service entity, or raise `AccessDenied` if the user cannot read it."""
-    return _check_access(lambda: sdk.services.get(service_id=service_id), "service", service_id, sdk)
+    """Raise `AccessDenied` if the user cannot read the service."""
+    _check_access(lambda: sdk.services.get(service_id=service_id), "service", service_id, sdk)
 
 
 # -- Async wrappers for route handlers -----------------------------------------
@@ -254,14 +252,14 @@ def verify_service_access(sdk, service_id: str):
 
 async def async_verify_dataset_access(sdk, dataset_id: str):
     """`verify_dataset_access` off the event loop."""
-    return await asyncio.to_thread(verify_dataset_access, sdk, dataset_id)
+    await asyncio.to_thread(verify_dataset_access, sdk, dataset_id)
 
 
 async def async_verify_task_access(sdk, task_id: str):
     """`verify_task_access` off the event loop."""
-    return await asyncio.to_thread(verify_task_access, sdk, task_id)
+    await asyncio.to_thread(verify_task_access, sdk, task_id)
 
 
 async def async_verify_service_access(sdk, service_id: str):
     """`verify_service_access` off the event loop."""
-    return await asyncio.to_thread(verify_service_access, sdk, service_id)
+    await asyncio.to_thread(verify_service_access, sdk, service_id)

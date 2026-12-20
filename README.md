@@ -8,9 +8,7 @@ Before using the app, ensure you have installed an embeddings model into your DD
 
 ## Authentication and Permissions (Trusted App)
 
-The app runs as the **calling user**, not as a shared service user (the former `tab-apps@dataloop.ai` bot, set through `botUserName` in `dataloop.json`, was removed). This is a breaking change from earlier versions: every dataset read, listing, export and execution now requires the user to have the matching permissions on the dataset and its project.
-
-To make this possible `dataloop.json` declares `"trusted": true`. A trusted app is proxied by the platform on its own origin (`/api/v1/apps/<app-name>/panels/<panel-name>/...`), so the browser sends the user's session with every request and the gateway forwards it to the service as `Authorization: Bearer <user JWT>`. Without `trusted: true` the service never receives the user's identity and cannot act on their behalf.
+The app runs as the **calling user**, not as a shared service user. This is a breaking change from earlier versions: every dataset read, listing, export and execution now requires the user to have the matching permissions on the dataset and its project.
 
 How it is wired:
 

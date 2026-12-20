@@ -124,6 +124,12 @@ def get_exporter(dataset_id: str, sdk) -> Exporter:
     return Exporter(dataset_id=dataset_id, sdk=sdk, save_dir=f'/tmp/app/{dataset_id}')
 
 
+async def verify_and_get_dataset(sdk, dataset_id: str):
+    """Check that the calling user can read the dataset, then return it fetched as that user."""
+    await async_verify_dataset_access(sdk, dataset_id)
+    return await asyncio.to_thread(sdk.datasets.get, dataset_id=dataset_id)
+
+
 @router.get("/get_items")
 async def get_items(
     datasetId: str,
@@ -162,7 +168,7 @@ async def get_items(
             - 'Darkness/Brightness': Retrieves items based on the darkness/brightness quality score.
     """
 
-    dataset = await async_verify_dataset_access(sdk, datasetId)
+    dataset = await verify_and_get_dataset(sdk, datasetId)
     exporter = get_exporter(datasetId, sdk)
     if type == 'Similarity' or type == 'Anomalies':
         feature_set_id = exporter.feature_sets_mapping.get(featureSetName)
@@ -353,7 +359,7 @@ async def export_run(
         HTMLResponse: A response indicating that the export process has started.
     """
 
-    dataset = await async_verify_dataset_access(sdk, datasetId)
+    dataset = await verify_and_get_dataset(sdk, datasetId)
     exporter = get_exporter(datasetId, sdk)
 
     # Quick check: if no feature sets exist, skip export entirely
@@ -444,7 +450,7 @@ async def get_quality_score_exist(datasetId: str, sdk=Depends(get_user_sdk)):
     Returns:
         HTMLResponse: A response object containing the quality score in JSON format and a status code of 200.
     """
-    dataset = await async_verify_dataset_access(sdk, datasetId)
+    dataset = await verify_and_get_dataset(sdk, datasetId)
     exporter = get_exporter(datasetId, sdk)
     items_count = exporter.quality_score('Darkness/Brightness', 0, 1, dataset=dataset)
     status = items_count
