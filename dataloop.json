@@ -1,5 +1,5 @@
 {
-    "version": "0.0.62",
+    "version": "0.0.63",
     "name": "dataset-cleanup",
     "displayName": "Dataset Cleanup",
     "description": "Provides cleanup on the dataset",
