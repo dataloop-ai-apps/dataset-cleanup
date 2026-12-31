@@ -64,7 +64,7 @@
                 "panelNames": ["cleanup"],
                 "initParams": {},
                 "runtime": {
-                    "podType": "highmem-l",
+                    "podType": "regular-s",
                     "numReplicas": 1,
                     "concurrency": 10,
                     "runnerImage": "hub.dataloop.ai/customerhub/piper/agent/runner/cpu/base:python3.13_full_bci",
